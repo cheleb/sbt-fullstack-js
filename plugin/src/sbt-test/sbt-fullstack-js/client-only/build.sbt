@@ -1,5 +1,5 @@
 // No server project and the default package manager (bun)
-ThisBuild / scalaVersion := "3.7.4"
+ThisBuild / scalaVersion := "3.10.1"
 ThisBuild / fullstackJsProject := webapp
 
 lazy val webapp = project.in(file("modules/webapp"))
