@@ -68,7 +68,11 @@ set -e
 #
 ./{{managed}}/setup.sc -- {{appProjectId}}
 
-docker-compose up -d
+if [ -e docker-compose.yml ] || [ -e docker-compose.yaml ] || [ -e compose.yml ] || [ -e compose.yaml ]; then
+  docker-compose up -d
+else
+  echo "No docker-compose file found, skipping docker-compose up."
+fi
 
 sbt -mem 4096 "project {{serverProjectId}}; set fullstackNpmBuild := true; run"
 """

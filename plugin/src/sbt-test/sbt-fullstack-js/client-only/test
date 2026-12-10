@@ -1,0 +1,5 @@
+# Without a server project only the client scripts are generated
+> fullstackInit
+> checkScripts
+$ absent scripts-managed/serverRun.sh
+$ absent scripts-managed/ci-build.sh

@@ -1,0 +1,29 @@
+# Generate build-env.sh and every script (client + server)
+> fullstackInit
+$ exists scripts-managed/build-env.sh
+> checkScripts
+
+# Running again leaves the scripts unchanged
+> fullstackScripts
+> checkScripts
+
+# A deleted script is generated again
+$ delete scripts-managed/npmDev.sh
+> fullstackScripts
+$ exists scripts-managed/npmDev.sh
+
+# A managed script with stale content is rewritten
+$ copy-file stale-fastLink.sh scripts-managed/fastLink.sh
+> fullstackScripts
+> checkScripts
+
+# A script without the managed header is left alone
+$ copy-file custom-serverRun.sh scripts-managed/serverRun.sh
+> fullstackScripts
+$ must-mirror scripts-managed/serverRun.sh custom-serverRun.sh
+-> checkScripts
+
+# fullstackServer writes the server marker read by npmDev.sh
+$ absent target/dev-server-running.marker
+> fullstackServer
+$ exists target/dev-server-running.marker
