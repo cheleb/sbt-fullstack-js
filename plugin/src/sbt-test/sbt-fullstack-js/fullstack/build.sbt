@@ -1,6 +1,6 @@
 import dev.cheleb.sbt.fullstackjs.PackageManager
 
-ThisBuild / scalaVersion := "3.7.4"
+ThisBuild / scalaVersion := "3.10.1"
 ThisBuild / fullstackJsPackageManager := PackageManager.Npm
 ThisBuild / fullstackJsProject := client
 ThisBuild / fullstackJvmProject := Some(server)
