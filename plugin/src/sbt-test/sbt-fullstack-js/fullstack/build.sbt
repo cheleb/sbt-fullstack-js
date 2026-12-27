@@ -81,8 +81,7 @@ checkScripts := {
   assertLine("hello.sh", "echo client server")
 
   assertLine("build-env.sh", "SCALA_VERSION=3.7.4")
-  assertContains("build-env.sh", "/modules/client/target/")
-  assertContains("build-env.sh", "/client-fastopt/main.js\"")
+  assertLine("build-env.sh", s"""MAIN_JS_PATH="${(client / crossTarget).value / "client-fastopt" / "main.js"}"""")
   assertContains("build-env.sh", "/target/npm-dev-server-running.marker\"")
   assertContains("build-env.sh", "/target/dev-server-running.marker\"")
 }

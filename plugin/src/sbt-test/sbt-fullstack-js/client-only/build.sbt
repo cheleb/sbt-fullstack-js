@@ -51,7 +51,6 @@ checkScripts := {
   assertLine("npmDev.sh", "cd modules/webapp")
   assertLine("npmDev.sh", "bun run dev")
 
-  assertContains("build-env.sh", "/modules/webapp/target/")
-  assertContains("build-env.sh", "/webapp-fastopt/main.js\"")
+  assertLine("build-env.sh", s"""MAIN_JS_PATH="${(webapp / crossTarget).value / "webapp-fastopt" / "main.js"}"""")
   assertNotContains("build-env.sh", "SERVER_DEV_PATH")
 }
