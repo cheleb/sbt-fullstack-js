@@ -25,9 +25,12 @@ object FullstackPlugin extends AutoPlugin {
     val fullstackPublicFolder = settingKey[String](
       "public folder"
     )
+    // @transient: sbt 2 caches tasks, and would skip those that write files outside of its cache
+    @transient
     val fullstackInit = taskKey[Unit]("init")
     @transient
     val fullstackSetup = taskKey[Unit]("setup")
+    @transient
     val fullstackServer = taskKey[Unit]("server")
     val fullstackDocker: SettingKey[Boolean] =
       settingKey[Boolean]("Docker")
@@ -147,17 +150,46 @@ object FullstackPlugin extends AutoPlugin {
       case PackageManager.Bun => "bun.lock"
     }
 
+  /** Where the client is linked: its Compile / fastLinkJS /
+    * scalaJSLinkerOutputDirectory, which a build can override.
+    *
+    * Found by name, as this plugin does not depend on sbt-scalajs. Without
+    * ScalaJSPlugin on the client, falls back to the default of Scala.js.
+    */
+  private def fastLinkFolder(build: Extracted, clientId: String): File = {
+    val client = LocalProject(clientId)
+    val outputDirectory = AttributeKey[File]("scalaJSLinkerOutputDirectory")
+    def isFastLink(scope: Scope): Boolean =
+      (scope.project, scope.config, scope.task) match {
+        case (Select(ProjectRef(_, id)), Select(config), Select(task)) =>
+          id == clientId && config.name == Compile.name && task.label == "fastLinkJS"
+        case _ => false
+      }
+    build.structure.settings
+      .map(_.key)
+      .find(k =>
+        k.key.label == "scalaJSLinkerOutputDirectory" && isFastLink(k.scope)
+      )
+      .flatMap(k => build.getOpt(Scoped.scopedSetting(k.scope, outputDirectory)))
+      .getOrElse(
+        build.get(client / crossTarget) /
+          s"${build.get(client / moduleName)}-fastopt"
+      )
+  }
+
   override lazy val buildSettings = Seq(
     fullstackJsPackageManager := PackageManager.Bun,
     fullstackJsModules := "modules",
     fullstackJvmProject := None,
-    fullstackSetup :=
-      OnLoad.setup(
-        (thisProject / fullstackJsProject / scalaVersion).value,
-        (ThisBuild / baseDirectory).value,
-        (thisProject / fullstackJsProject).value,
-        (thisProject / fullstackJvmProject).value
+    fullstackSetup := OnLoad.setup(
+      (thisProject / fullstackJsProject / scalaVersion).value,
+      (ThisBuild / baseDirectory).value,
+      fastLinkFolder(
+        Project.extract(state.value),
+        (thisProject / fullstackJsProject).value.id
       ),
+      (thisProject / fullstackJvmProject).value
+    ),
     fullstackServer := OnLoad.server((ThisBuild / baseDirectory).value),
     fullstackScriptsTemplates := DefaultTemplates.templates(
       (thisProject / fullstackJvmProject).value

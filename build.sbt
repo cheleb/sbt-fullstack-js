@@ -49,7 +49,7 @@ lazy val plugin = project
     scriptedSbt := {
       scalaBinaryVersion.value match {
         case "2.12" => "1.12.0"
-        case _      => (pluginCrossBuild / sbtVersion).value
+        case _      => "2.1.4" // a stable one: sbt-scalajs, in the scalajs test, needs it
       }
     },
     // set up 'scripted; sbt plugin for testing sbt plugins

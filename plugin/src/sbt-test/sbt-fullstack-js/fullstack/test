@@ -27,3 +27,13 @@ $ must-mirror scripts-managed/serverRun.sh custom-serverRun.sh
 $ absent target/dev-server-running.marker
 > fullstackServer
 $ exists target/dev-server-running.marker
+
+# setup.sc deletes the marker before each start: sbt 2 must not skip the task because it ran before
+$ delete target/dev-server-running.marker
+> fullstackServer
+$ exists target/dev-server-running.marker
+
+# Same for fullstackInit
+$ delete scripts-managed/build-env.sh
+> fullstackInit
+$ exists scripts-managed/build-env.sh

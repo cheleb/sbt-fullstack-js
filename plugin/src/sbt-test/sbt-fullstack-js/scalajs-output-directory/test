@@ -1,0 +1,6 @@
+# Nothing linked yet
+> fullstackInit
+-> checkMainJs
+> client/fastLinkJS
+$ exists modules/client/linked/main.js
+> checkMainJs

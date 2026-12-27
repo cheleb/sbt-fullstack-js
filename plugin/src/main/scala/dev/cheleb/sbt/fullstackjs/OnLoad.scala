@@ -15,14 +15,13 @@ object OnLoad {
   def setup(
       scalaVersion: String,
       root: File,
-      client: Project,
+      clientFastLinkFolder: File,
       server: Option[Project]
   ) = {
     val outputFile = root / "scripts-managed" / "build-env.sh"
     println(s"🍺 Generating build-env.sh at $outputFile")
 
-    val MAIN_JS_PATH =
-      client.base.getAbsoluteFile / "target" / s"scala-$scalaVersion" / s"${client.id}-fastopt/main.js"
+    val MAIN_JS_PATH = clientFastLinkFolder / "main.js"
 
     val NPM_DEV_PATH =
       root / "target" / "npm-dev-server-running.marker"
