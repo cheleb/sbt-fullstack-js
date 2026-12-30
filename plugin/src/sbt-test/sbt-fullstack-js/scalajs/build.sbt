@@ -1,5 +1,5 @@
 // The file fastLink.sh waits for is the one Scala.js writes
-ThisBuild / scalaVersion := "3.7.4"
+ThisBuild / scalaVersion := "3.10.1"
 ThisBuild / fullstackJsProject := client
 
 lazy val client = project
